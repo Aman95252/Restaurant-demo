@@ -3,7 +3,9 @@ import { getSupabase } from "../lib/supabase";
 const day = (n) =>
   new Date(Date.now() + n * 86400000 + 19800000).toISOString().slice(0, 10);
 export default function Booking({ user, open }) {
-  const [date, D] = useState(day(1)),
+  const [date, D] = useState(
+      new Date(day(1)).getUTCDay() === 1 ? day(2) : day(1),
+    ),
     [time, T] = useState("18:00"),
     [guests, G] = useState(2),
     [tables, A] = useState([]),

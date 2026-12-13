@@ -86,6 +86,10 @@ export default function Checkout({ user, lines, total, code, login, done }) {
             placeholder="Mobile number"
             pattern="[6-9][0-9]{9}"
           />
+          <label>
+            <input type="checkbox" name="optIn" /> Send order updates on
+            WhatsApp
+          </label>
         </>
       )}
       {mode === "dine_in" && (
