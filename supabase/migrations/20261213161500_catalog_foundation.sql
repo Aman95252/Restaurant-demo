@@ -1,0 +1,18 @@
+begin;
+create table public.cuisines (id bigint generated always as identity primary key, name text not null unique);
+create table public.menu_items (id bigint generated always as identity primary key, cuisine_id bigint not null references public.cuisines(id), name text not null, description text not null default '', price_paise integer not null check(price_paise>=0), available boolean not null default true, unique(cuisine_id,name));
+create table public.profiles (id uuid primary key references auth.users(id) on delete cascade, display_name text not null default '', created_at timestamptz not null default now());
+alter table public.cuisines enable row level security;
+alter table public.menu_items enable row level security;
+alter table public.profiles enable row level security;
+revoke all on public.cuisines, public.menu_items, public.profiles from anon, authenticated;
+grant select on public.cuisines, public.menu_items to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+create policy cuisine_read on public.cuisines for select to anon, authenticated using (true);
+create policy menu_read on public.menu_items for select to anon, authenticated using (available);
+create policy profile_read on public.profiles for select to authenticated using ((select auth.uid())=id);
+create policy profile_insert on public.profiles for insert to authenticated with check ((select auth.uid())=id);
+create policy profile_update on public.profiles for update to authenticated using ((select auth.uid())=id) with check ((select auth.uid())=id);
+insert into public.cuisines(name) values ('Indian'),('Italian'),('Chinese'),('Japanese'),('Mexican'),('Thai'),('Continental'),('Desserts'),('Beverages');
+insert into public.menu_items(cuisine_id,name,description,price_paise) select c.id,v.name,v.description,v.price from (values ('Indian','Paneer tikka','Grilled cottage cheese and spices',29900),('Italian','Margherita pizza','Tomato, mozzarella and basil',34900),('Chinese','Vegetable noodles','Wok tossed vegetables and noodles',24900),('Japanese','Vegetable sushi','Rice and seasonal vegetables',39900),('Mexican','Bean tacos','Black beans and salsa',27900),('Thai','Green curry','Coconut and vegetables',35900),('Continental','Garden salad','Seasonal greens',21900),('Desserts','Chocolate brownie','Dark chocolate',19900),('Beverages','Lemon cooler','Lemon and mint',12900)) as v(cuisine,name,description,price) join public.cuisines c on c.name=v.cuisine;
+commit;
